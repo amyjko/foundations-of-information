@@ -10,7 +10,15 @@ AddType application/javascript .mjs
 # Redirect paths with trailing slash to paths without, then stop.
 RewriteRule ^(.*)/$ $1 [L,R=301]
 
+# The book's index is drawn in the browser, and its address collides with
+# index.html (the table of contents), so serve the app's fallback page for it,
+# which renders the index at index and index/<letter>.
+RewriteRule ^index(/[^/]+)?$ 404.html [L,QSA]
+
 # Does adding .html to any requests resolve to a file with .html? Serve that with the query string, then stop.
+# (Never to a request already ending in .html: a path that merely starts with a
+# page's name, like index/c, would otherwise grow .html.html... until it fails.)
+RewriteCond %{REQUEST_URI} !\.html$
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.*)$ $1.html [L,QSA]
 
